@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MARS BPO — Professional Dashboard & Application</title>
+  
+  <style>
+    /* ==================== CSS Variables & Reset ==================== */
+    :root {
+      --bg: #071018;
+      --card: #0e1418;
+      --muted: #98a3ae;
+      --accent: #32c9b5;
+      --accent-2: #2bbf9f;
+      --glass: rgba(255, 255, 255, 0.02);
+      --border: rgba(255, 255, 255, 0.06);
+      --max-width: 1100px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: linear-gradient(180deg, var(--bg), #041018);
+      color: #e6eef2;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ==================== Custom Scrollbar ==================== */
+    ::-webkit-scrollbar {
+      width: 12px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.3);
+      border-left: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #2EC3A7;
+      border-radius: 6px;
+      border: 2px solid rgba(0, 0, 0, 0.3);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #32c9b5;
+      box-shadow: 0 0 10px rgba(46, 195, 167, 0.5);
+    }
+
+    ::-webkit-scrollbar-thumb:active {
+      background: #28b096;
+    }
+
+    /* Firefox Scrollbar */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #2EC3A7 rgba(0, 0, 0, 0.3);
+    }
+
+    /* ==================== Navigation Bar ==================== */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px;
+      background: linear-gradient(135deg, rgba(14, 20, 24, 0.98), rgba(7, 16, 24, 0.95));
+      border-bottom: 2px solid rgba(50, 201, 181, 0.2);
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(12px);
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      transition: all 0.3s ease;
+    }
+
+    .logo:hover {
+      transform: scale(1.1) rotate(5deg);
+      filter: drop-shadow(0 4px 12px rgba(50, 201, 181, 0.6));
+    }
+
+    .logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      font-size: 20px;
+      background: linear-gradient(90deg, #fff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .nav::before {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.3;
+    }
+
+    /* ==================== Buttons ==================== */
+    .btn {
+      padding: 11px 20px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+      color: #e6eef2;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      letter-spacing: 0.3px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn.ghost:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #042724;
+      border: none;
+      padding: 11px 24px;
+      font-weight: 700;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn.primary::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .btn.primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(50, 201, 181, 0.4), 0 0 30px rgba(50, 201, 181, 0.2);
+    }
+
+    .btn.primary:hover::after {
+      opacity: 1;
+    }
+
+    .btn.primary:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 12px rgba(50, 201, 181, 0.3);
+    }
+
+    /* ==================== Layout ==================== */
+    .container {
+      max-width: var(--max-width);
+      margin: 28px auto;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 20px;
+      padding: 0 18px;
+    }
+
+    /* ==================== Sidebar ==================== */
+    .sidebar {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.015), transparent);
+      border: 1px solid var(--border);
+      padding: 20px;
+      border-radius: 12px;
+      height: fit-content;
+      position: sticky;
+      top: 90px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .sidebar h3 {
+      margin: 0 0 18px 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .sidebar ol {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sidebar li {
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+      border: 1px solid transparent;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar li:hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: var(--border);
+    }
+
+    .sidebar li.active {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #042724;
+      border: none;
+      box-shadow: 0 6px 18px rgba(10, 40, 34, 0.25);
+    }
+
+    .help {
+      margin-top: 16px;
+      padding: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+
+    .help strong {
+      color: var(--accent);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* ==================== Content Area ==================== */
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .content-head {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .content-head h1 {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* ==================== Form Card ==================== */
+    .form-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.015), transparent);
+      border: 1px solid var(--border);
+      padding: 28px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .steps-viewport {
+      position: relative;
+      min-height: 750px;
+    }
+
+    .step {
+      position: absolute;
+      inset: 0;
+      padding: 24px;
+      opacity: 0;
+      transform: translateX(30px);
+      pointer-events: none;
+      border-radius: 8px;
+      transition: all 420ms cubic-bezier(0.2, 0.9, 0.28, 1);
+    }
+
+    .step.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .step.left {
+      transform: translateX(-30px);
+    }
+
+    legend {
+      font-weight: 700;
+      font-size: 20px;
+      margin-bottom: 28px;
+      color: #e6eef2;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+      width: 100%;
+      text-align: center;
+    }
+
+    /* ==================== Form Elements ==================== */
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: #b8c5d0;
+      margin-bottom: 10px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e6eef2;
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      line-height: 1.5;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0 0 3px rgba(50, 201, 181, 0.1);
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+      margin-bottom: 20px;
+    }
+
+    .section-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #b8c5d0;
+      margin-bottom: 12px;
+      margin-top: 8px;
+    }
+
+    /* ==================== Chips/Checkboxes ==================== */
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #b8c5d0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .chip:hover {
+      border-color: var(--accent);
+      background: rgba(50, 201, 181, 0.08);
+      color: #e6eef2;
+    }
+
+    .chip input[type="checkbox"]:checked ~ * {
+      color: var(--accent);
+    }
+
+    .chip:has(input[type="checkbox"]:checked) {
+      background: rgba(50, 201, 181, 0.12);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chip input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    /* ==================== Actions ==================== */
+    .actions {
+      display: flex;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ==================== Signature Lines ==================== */
+    .sig-rows {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 24px;
+      margin-bottom: 20px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .sig-rows > div {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sig-rows label {
+      margin-bottom: 16px;
+      font-weight: 600;
+      font-size: 14px;
+      color: #e6eef2;
+    }
+
+    .sig-line {
+      height: 2px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+      border-radius: 2px;
+      margin-top: auto;
+      position: relative;
+    }
+
+    .sig-line::before {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* ==================== Preview Card ==================== */
+    .previewCard {
+      margin-top: 12px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.01), transparent);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      opacity: 1;
+      transform: translateY(0);
+      transition: all 0.3s ease;
+    }
+
+    .previewCard.hidden {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .previewCard h2 {
+      font-size: 20px;
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+
+    .previewContent {
+      white-space: pre-wrap;
+      font-family: ui-monospace, 'SF Mono', 'Roboto Mono', Menlo, Monaco, monospace;
+      line-height: 1.6;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.2);
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    /* ==================== Responsive Design ==================== */
+    @media (max-width: 980px) {
+      .nav {
+        padding: 12px 16px;
+      }
+
+      .logo {
+        width: 48px;
+        height: 48px;
+      }
+
+      .brand-title {
+        font-size: 16px;
+      }
+
+      .brand-sub {
+        font-size: 10px;
+      }
+
+      .nav-right {
+        gap: 8px;
+      }
+
+      .btn {
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+
+      .container {
+        grid-template-columns: 1fr;
+        padding: 0 12px;
+      }
+
+      .sidebar {
+        order: 2;
+        position: static;
+      }
+
+      .steps-viewport {
+        min-height: auto;
+      }
+
+      .step {
+        position: relative;
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+        padding: 12px;
+      }
+
+      .row {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        justify-content: flex-end;
+      }
+
+      .sig-rows {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ==================== Print Styles ==================== */
+    .print-header {
+      display: none;
+    }
+
+    .print-form-layout {
+      display: none;
+    }
+
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      body {
+        background: white !important;
+        color: #000 !important;
+        margin: 0;
+        padding: 0;
+      }
+
+      .nav,
+      .sidebar,
+      .content-head,
+      .form-card,
+      .btn {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100%;
+        display: block;
+        margin: 0;
+        padding: 0;
+      }
+
+      .content {
+        display: block !important;
+        height: 100vh;
+      }
+
+      .previewCard {
+        display: block !important;
+        background: white !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        height: 100%;
+        page-break-after: avoid !important;
+        page-break-inside: avoid !important;
+      }
+
+      .previewCard.hidden {
+        display: block !important;
+      }
+
+      .previewCard h2 {
+        display: none !important;
+      }
+
+      .previewCard .actions {
+        display: none !important;
+      }
+
+      .previewContent {
+        display: none !important;
+      }
+
+      .print-form-layout {
+        display: block !important;
+        background: white !important;
+        color: #000 !important;
+        padding: 0 !important;
+        font-family: Arial, sans-serif !important;
+        font-size: 8pt !important;
+        line-height: 1.15 !important;
+        position: relative;
+      }
+
+      .print-form-layout::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 600px;
+        height: 600px;
+        background-image: url('logo.png');
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        opacity: 0.15;
+        filter: brightness(0) saturate(100%);
+        -webkit-filter: brightness(0) saturate(100%);
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .print-logo-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #000;
+        position: relative;
+        z-index: 1;
+      }
+
+      .print-logo-section img {
+        width: 80px;
+        height: auto;
+        filter: brightness(0) saturate(100%) !important;
+        -webkit-filter: brightness(0) saturate(100%) !important;
+        opacity: 1 !important;
+      }
+
+      .print-date {
+        font-weight: bold;
+        font-size: 10pt;
+      }
+
+      .section-header {
+        background: #4a4a4a !important;
+        color: white !important;
+        padding: 5px 8px;
+        font-weight: bold;
+        font-size: 9pt;
+        text-align: center;
+        margin: 9px 0 5px 0;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .form-row {
+        display: flex;
+        margin-bottom: 4px;
+        border-bottom: 1px solid #ddd;
+        padding: 4px 0;
+        position: relative;
+        z-index: 1;
+      }
+
+      .form-label {
+        font-weight: bold;
+        min-width: 140px;
+        font-size: 8pt;
+        color: #333;
+      }
+
+      .form-value {
+        flex: 1;
+        font-size: 8pt;
+        color: #000;
+      }
+
+      .form-group {
+        margin-bottom: 7px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .checkbox-group {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        padding: 5px 0;
+        margin-bottom: 4px;
+      }
+
+      .checkbox-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 8pt;
+      }
+
+      .checkbox-box {
+        width: 12px;
+        height: 12px;
+        border: 1px solid #000;
+        display: inline-block;
+        text-align: center;
+        line-height: 12px;
+        font-size: 10px;
+      }
+
+      .signature-row {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 25px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .signature-box {
+        width: 45%;
+        border-bottom: 1.5px solid #000;
+        padding-top: 35px;
+        font-size: 8pt;
+        font-weight: bold;
+      }
+
+      .print-header {
+        display: none !important;
+      }
+
+      @page {
+        margin: 0.85cm;
+        size: A4 portrait;
+      }
+
+      html, body {
+        height: auto;
+        overflow: visible;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navigation Bar -->
+  <nav class="nav">
+    <div class="nav-left">
+      <div class="logo">
+        <img src="logo.png" alt="MARS BPO Logo">
+      </div>
+      <div class="brand">
+        <div class="brand-title">MARS BPO</div>
+        <div class="brand-sub">Candidate Dashboard</div>
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <button class="btn ghost" id="previewBtn">👁️ Preview</button>
+      <button class="btn" id="exportBtn">📄 Export PDF</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <h3>Application Steps</h3>
+      <ol id="stepsList">
+        <li class="active" data-step="0">Personal Information</li>
+        <li data-step="1">Contact Details</li>
+        <li data-step="2">Qualification</li>
+        <li data-step="3">Experience</li>
+        <li data-step="4">Job Interest</li>
+      </ol>
+      <div class="help">
+        <strong>Navigation Tip:</strong>
+        Use the Next button to proceed to the next section. You can also navigate directly by clicking on any step in this sidebar.
+      </div>
+    </aside>
+
+    <!-- Content Section -->
+    <section class="content">
+      <header class="content-head">
+        <h1>Candidate Application Form</h1>
+        <p class="muted">Professional multi-step application form with dark theme. Please fill in all required fields to submit your application.</p>
+      </header>
+
+      <!-- Multi-Step Form -->
+      <form id="multiForm" class="form-card" autocomplete="off" novalidate>
+        <div class="steps-viewport">
+
+          <!-- Step 1: Personal Information -->
+          <fieldset class="step" data-step="0" aria-label="Personal Information">
+            <legend>Personal Information</legend>
+            
+            <div class="row">
+              <label>
+                First Name *
+                <input name="firstName" type="text" placeholder="Enter first name" required>
+              </label>
+              <label>
+                Last Name *
+                <input name="lastName" type="text" placeholder="Enter last name" required>
+              </label>
+            </div>
+
+            <div class="row">
+              <label>
+                Date of Birth *
+                <input name="dob" type="text" placeholder="DD MMM YYYY" required>
+              </label>
+              <label>
+                CNIC / ID *
+                <input name="cnic" type="text" placeholder="Enter CNIC/ID" required>
+              </label>
+            </div>
+
+            <label class="full">
+              Residential Address
+              <textarea name="address" placeholder="Enter residential address"></textarea>
+            </label>
+
+            <div class="row">
+              <label>
+                Father's Name
+                <input name="father" type="text" placeholder="Enter father's name">
+              </label>
+              <label>
+                Father's Occupation
+                <input name="fatherOcc" type="text" placeholder="Enter occupation">
+              </label>
+            </div>
+
+            <div class="row">
+              <label>
+                Nationality
+                <input name="nationality" type="text" placeholder="Enter nationality">
+              </label>
+              <label>
+                City
+                <input name="city" type="text" placeholder="Enter city">
+              </label>
+            </div>
+
+            <div class="actions">
+              <div></div>
+              <button type="button" class="btn primary nextBtn">Next →</button>
+            </div>
+          </fieldset>
+
+          <!-- Step 2: Contact Details -->
+          <fieldset class="step" data-step="1" aria-label="Contact Details">
+            <legend>Contact Details</legend>
+
+            <div class="row">
+              <label>
+                Contact Number *
+                <input name="contact" type="text" placeholder="Enter contact number" required>
+              </label>
+              <label>
+                Emergency Contact
+                <input name="emergency" type="text" placeholder="Optional">
+              </label>
+            </div>
+
+            <label class="full">
+              Email Address *
+              <input name="email" type="email" placeholder="Enter email address" required>
+            </label>
+
+            <span class="section-label">How did you hear about us?</span>
+            <div class="chips-row">
+              <label class="chip">
+                <input type="checkbox" name="via_walkin"> Walk-in
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="via_friend"> Friend (ref)
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="via_facebook"> Facebook
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="via_indeed"> Indeed.com
+              </label>
+              <label class="chip">
+                <input type="checkbox" name="via_tiktok"> TikTok
+              </label>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="btn" id="back1">← Back</button>
+              <button type="button" class="btn primary nextBtn">Next →</button>
+            </div>
+          </fieldset>
+
+          <!-- Step 3: Qualification -->
+          <fieldset class="step" data-step="2" aria-label="Qualification">
+            <legend>Educational Qualification</legend>
+
+            <div class="row">
+              <label>
+                Highest Degree / Diploma *
+                <input name="degree" type="text" placeholder="e.g., Bachelor's, DAE, Diploma" required>
+              </label>
+              <label>
+                Field of Study
+                <input name="field" type="text" placeholder="e.g., Engineering, Business">
+              </label>
+            </div>
+
+            <div class="row">
+              <label>
+                Institution / University
+                <input name="institution" type="text" placeholder="Enter institution name">
+              </label>
+              <label>
+                Year of Completion
+                <input name="gradYear" type="text" placeholder="e.g. 2015">
+              </label>
+            </div>
+
+            <label class="full">
+              Certifications / Additional Training
+              <textarea name="certification" placeholder="List any relevant certifications, licenses, or additional training"></textarea>
+            </label>
+
+            <label class="full">
+              Skills / Competencies
+              <input name="skills" type="text" placeholder="e.g. Technical skills, software proficiency, languages">
+            </label>
+
+            <div class="actions">
+              <button type="button" class="btn" id="back2">← Back</button>
+              <button type="button" class="btn primary nextBtn">Next →</button>
+            </div>
+          </fieldset>
+
+          <!-- Step 4: Experience -->
+          <fieldset class="step" data-step="3" aria-label="Experience">
+            <legend>Work Experience</legend>
+
+            <label class="full">
+              Company / Details
+              <input name="company" type="text" placeholder="Company name and job title">
+            </label>
+
+            <label class="full">
+              Year / Duration
+              <input name="expYear" type="text" placeholder="e.g. 2018 - 2022">
+            </label>
+
+            <div class="actions">
+              <button type="button" class="btn" id="back3">← Back</button>
+              <button type="button" class="btn primary nextBtn">Next →</button>
+            </div>
+          </fieldset>
+
+          <!-- Step 5: Job Interest Details -->
+          <fieldset class="step" data-step="4" aria-label="Job Interest">
+            <legend>Job Interest & Application Details</legend>
+
+            <div class="row">
+              <label>
+                Salary Expectations
+                <input name="salary" type="text" placeholder="Enter expected salary">
+              </label>
+              <label>
+                Applying for the post of
+                <input name="post" type="text" placeholder="Enter desired position">
+              </label>
+            </div>
+
+            <label class="full">
+              Previously employed in MARS (Any Branch)
+              <input name="prevMars" type="text" placeholder="No">
+            </label>
+
+            <div class="sig-rows">
+              <div>
+                <label>Candidate Signature</label>
+                <div class="sig-line" aria-hidden="true"></div>
+              </div>
+              <div>
+                <label>Interviewer Signature</label>
+                <div class="sig-line" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="btn" id="back4">← Back</button>
+              <button type="submit" class="btn primary">Submit Application</button>
+            </div>
+          </fieldset>
+
+        </div>
+      </form>
+
+      <!-- Preview Panel -->
+      <section id="preview" class="previewCard hidden" aria-hidden="true">
+        <div class="print-header">
+          <h1>MARS BPO</h1>
+          <p>Candidate Application Form</p>
+        </div>
+        <h2>Application Preview</h2>
+        <div id="previewContent" class="previewContent"></div>
+        <div id="printFormLayout" class="print-form-layout"></div>
+        <div class="actions" style="margin-top: 16px;">
+          <button class="btn" id="closePreview">Close Preview</button>
+        </div>
+      </section>
+
+    </section>
+  </main>
+
+  <!-- JavaScript -->
+  <script>
+    (function() {
+      'use strict';
+
+      // ==================== DOM Elements ====================
+      const form = document.getElementById('multiForm');
+      const steps = Array.from(form.querySelectorAll('.step'));
+      const nextBtns = Array.from(form.querySelectorAll('.nextBtn'));
+      const stepsList = document.getElementById('stepsList');
+      const preview = document.getElementById('preview');
+      const previewContent = document.getElementById('previewContent');
+      const previewBtn = document.getElementById('previewBtn');
+      const closePreview = document.getElementById('closePreview');
+      
+      let currentStep = 0;
+
+      // ==================== Step Navigation ====================
+      function showStep(index) {
+        // Validate index
+        index = Math.max(0, Math.min(steps.length - 1, index));
+
+        steps.forEach((step, i) => {
+          step.classList.remove('active', 'left');
+          if (i === index) {
+            step.classList.add('active');
+          } else if (i < index) {
+            step.classList.add('left');
+          }
+        });
+
+        // Update sidebar
+        Array.from(stepsList.children).forEach(li => {
+          li.classList.toggle('active', Number(li.dataset.step) === index);
+        });
+
+        currentStep = index;
+      }
+
+      // Initialize first step
+      showStep(0);
+
+      // ==================== Next Button Handlers ====================
+      nextBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextIndex = Math.min(steps.length - 1, currentStep + 1);
+          showStep(nextIndex);
+        });
+      });
+
+      // ==================== Back Button Handlers ====================
+      document.getElementById('back1').addEventListener('click', () => showStep(0));
+      document.getElementById('back2').addEventListener('click', () => showStep(1));
+      document.getElementById('back3').addEventListener('click', () => showStep(2));
+      document.getElementById('back4').addEventListener('click', () => showStep(3));
+
+      // ==================== Sidebar Navigation ====================
+      Array.from(stepsList.children).forEach(li => {
+        li.addEventListener('click', () => {
+          showStep(Number(li.dataset.step));
+        });
+      });
+
+      // ==================== Data Collection ====================
+      function gatherFormData() {
+        const formData = new FormData(form);
+        const data = {};
+
+        // Collect all text inputs
+        for (const [key, value] of formData.entries()) {
+          data[key] = value;
+        }
+
+        // Collect checkbox values
+        const checkboxes = ['via_walkin', 'via_friend', 'via_facebook', 'via_indeed', 'via_tiktok'];
+        checkboxes.forEach(name => {
+          const checkbox = form.querySelector(`[name="${name}"]`);
+          data[name] = checkbox && checkbox.checked ? 'Yes' : 'No';
+        });
+
+        return data;
+      }
+
+      // ==================== Preview Generation ====================
+      previewBtn.addEventListener('click', () => {
+        const data = gatherFormData();
+        let output = '';
+
+        output += '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+        output += '           MARS BPO - APPLICATION PREVIEW\n';
+        output += '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n';
+
+        output += '📋 PERSONAL INFORMATION\n';
+        output += '─────────────────────────────────────────\n';
+        output += `Full Name      : ${data.firstName || ''} ${data.lastName || ''}\n`;
+        output += `Date of Birth  : ${data.dob || 'N/A'}\n`;
+        output += `CNIC / ID      : ${data.cnic || 'N/A'}\n`;
+        output += `Address        : ${data.address || 'N/A'}\n`;
+        output += `Father's Name  : ${data.father || 'N/A'} (${data.fatherOcc || 'N/A'})\n`;
+        output += `Nationality    : ${data.nationality || 'N/A'}\n`;
+        output += `City           : ${data.city || 'N/A'}\n\n`;
+
+        output += '📞 CONTACT DETAILS\n';
+        output += '─────────────────────────────────────────\n';
+        output += `Primary Contact    : ${data.contact || 'N/A'}\n`;
+        output += `Emergency Contact  : ${data.emergency || 'N/A'}\n`;
+        output += `Email Address      : ${data.email || 'N/A'}\n\n`;
+
+        output += 'How did you hear about us?\n';
+        output += `  • Walk-in      : ${data.via_walkin}\n`;
+        output += `  • Friend (ref) : ${data.via_friend}\n`;
+        output += `  • Facebook     : ${data.via_facebook}\n`;
+        output += `  • Indeed.com   : ${data.via_indeed}\n`;
+        output += `  • TikTok       : ${data.via_tiktok}\n\n`;
+
+        output += '🎓 EDUCATIONAL QUALIFICATION\n';
+        output += '─────────────────────────────────────────\n';
+        output += `Degree/Diploma     : ${data.degree || 'N/A'}\n`;
+        output += `Field of Study     : ${data.field || 'N/A'}\n`;
+        output += `Institution        : ${data.institution || 'N/A'}\n`;
+        output += `Year of Completion : ${data.gradYear || 'N/A'}\n`;
+        output += `Certifications     : ${data.certification || 'N/A'}\n`;
+        output += `Skills             : ${data.skills || 'N/A'}\n\n`;
+
+        output += '💼 WORK EXPERIENCE\n';
+        output += '─────────────────────────────────────────\n';
+        output += `Company/Details : ${data.company || 'N/A'}\n`;
+        output += `Year/Duration   : ${data.expYear || 'N/A'}\n\n`;
+
+        output += '🎯 JOB INTEREST\n';
+        output += '─────────────────────────────────────────\n';
+        output += `Salary Expectations : ${data.salary || 'N/A'}\n`;
+        output += `Applying for Post   : ${data.post || 'N/A'}\n`;
+        output += `Previously at MARS  : ${data.prevMars || 'No'}\n\n`;
+
+        output += '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+
+        previewContent.textContent = output;
+        preview.classList.remove('hidden');
+        preview.setAttribute('aria-hidden', 'false');
+        preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      // ==================== Close Preview ====================
+      closePreview.addEventListener('click', () => {
+        preview.classList.add('hidden');
+        preview.setAttribute('aria-hidden', 'true');
+      });
+
+      // ==================== Form Submission ====================
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const data = gatherFormData();
+        
+        // Show success message
+        alert('✓ Application submitted successfully!\n\nPlease check the preview panel for details.');
+        
+        // Display JSON in preview
+        previewContent.textContent = JSON.stringify(data, null, 2);
+        preview.classList.remove('hidden');
+        preview.setAttribute('aria-hidden', 'false');
+        
+        // Reset to first step
+        showStep(0);
+      });
+
+      // ==================== Export to PDF ====================
+      document.getElementById('exportBtn').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        const originalText = btn.textContent;
+        
+        // Show loading state
+        btn.textContent = '⏳ Generating PDF...';
+        btn.disabled = true;
+        
+        // Get form data
+        const data = gatherFormData();
+        const currentDate = new Date().toLocaleDateString('en-GB', { 
+          day: '2-digit', 
+          month: 'short', 
+          year: 'numeric' 
+        });
+        
+        // Generate professional form layout HTML
+        const formLayout = `
+          <div class="print-logo-section">
+            <img src="logo.png" alt="Mars BPO">
+            <div class="print-date">Date: ${currentDate}</div>
+          </div>
+
+          <div class="section-header">PERSONAL INFORMATION</div>
+          <div class="form-group">
+            <div class="form-row">
+              <span class="form-label">First Name:</span>
+              <span class="form-value">${data.firstName || ''}</span>
+              <span class="form-label">Last Name:</span>
+              <span class="form-value">${data.lastName || ''}</span>
+            </div>
+            <div class="form-row">
+              <span class="form-label">Date of Birth:</span>
+              <span class="form-value">${data.dob || ''}</span>
+              <span class="form-label">CNIC No:</span>
+              <span class="form-value">${data.cnic || ''}</span>
+            </div>
+            <div class="form-row">
+              <span class="form-label">Residential Address:</span>
+              <span class="form-value">${data.address || ''}</span>
+            </div>
+            <div class="form-row">
+              <span class="form-label">Father's Name:</span>
+              <span class="form-value">${data.father || ''}</span>
+              <span class="form-label">Father's Occupation:</span>
+              <span class="form-value">${data.fatherOcc || ''}</span>
+            </div>
+            <div class="form-row">
+              <span class="form-label">Nationality:</span>
+              <span class="form-value">${data.nationality || ''}</span>
+              <span class="form-label">City:</span>
+              <span class="form-value">${data.city || ''}</span>
+            </div>
+          </div>
+
+          <div class="section-header">CONTACT DETAILS</div>
+          <div class="form-group">
+            <div class="form-row">
+              <span class="form-label">Contact No:</span>
+              <span class="form-value">${data.contact || ''}</span>
+              <span class="form-label">Emergency Contact:</span>
+              <span class="form-value">${data.emergency || ''}</span>
+            </div>
+            <div class="form-row">
+              <span class="form-label">Email Address:</span>
+              <span class="form-value">${data.email || ''}</span>
+            </div>
+          </div>
+
+          <div class="section-header">HOW YOU CAME FOR INTERVIEW?</div>
+          <div class="form-group">
+            <div class="checkbox-group">
+              <div class="checkbox-item">
+                <span class="checkbox-box">${data.via_walkin === 'Yes' ? '✓' : ''}</span>
+                <span>Walk-in</span>
+              </div>
+              <div class="checkbox-item">
+                <span class="checkbox-box">${data.via_friend === 'Yes' ? '✓' : ''}</span>
+                <span>Friend (ref)</span>
+              </div>
+              <div class="checkbox-item">
+                <span class="checkbox-box">${data.via_facebook === 'Yes' ? '✓' : ''}</span>
+                <span>Facebook</span>
+              </div>
+              <div class="checkbox-item">
+                <span class="checkbox-box">${data.via_indeed === 'Yes' ? '✓' : ''}</span>
+                <span>Indeed.com</span>
+              </div>
+              <div class="checkbox-item">
+                <span class="checkbox-box">${data.via_tiktok === 'Yes' ? '✓' : ''}</span>
+                <span>TikTok</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-header">EDUCATIONAL QUALIFICATION</div>
+          <div class="form-group">
+            <div class="form-row">
+              <span class="form-label">Qualification:</span>
+              <span class="form-value">${data.degree || ''} ${data.field ? '- ' + data.field : ''}</span>
+            </div>
+            <div class="form-row">
+              <span class="form-label">Institution:</span>
+              <span class="form-value">${data.institution || ''}</span>
+              <span class="form-label">Year:</span>
+              <span class="form-value">${data.gradYear || ''}</span>
+            </div>
+            <div class="form-row">
+              <span class="form-label">Certifications:</span>
+              <span class="form-value">${data.certification || ''}</span>
+            </div>
+            <div class="form-row">
+              <span class="form-label">Skills:</span>
+              <span class="form-value">${data.skills || ''}</span>
+            </div>
+          </div>
+
+          <div class="section-header">EXPERIENCE (IF ANY)</div>
+          <div class="form-group">
+            <div class="form-row">
+              <span class="form-label">Company Details:</span>
+              <span class="form-value">${data.company || ''}</span>
+            </div>
+            <div class="form-row">
+              <span class="form-label">Year:</span>
+              <span class="form-value">${data.expYear || ''}</span>
+            </div>
+          </div>
+
+          <div class="section-header">JOB INTEREST DETAILS</div>
+          <div class="form-group">
+            <div class="form-row">
+              <span class="form-label">Salary Expectations:</span>
+              <span class="form-value">${data.salary || ''}</span>
+            </div>
+            <div class="form-row">
+              <span class="form-label">Applying for the post of:</span>
+              <span class="form-value">${data.post || ''}</span>
+            </div>
+            <div class="form-row">
+              <span class="form-label">Employed in MARS Previously (Any Branch):</span>
+              <span class="form-value">${data.prevMars || ''}</span>
+            </div>
+          </div>
+
+          <div class="signature-row">
+            <div class="signature-box">Candidate Signature:</div>
+            <div class="signature-box">Interviewer Signature:</div>
+          </div>
+        `;
+        
+        // Populate the print form layout
+        const printFormLayout = document.getElementById('printFormLayout');
+        printFormLayout.innerHTML = formLayout;
+        
+        // Ensure preview is visible for printing
+        preview.classList.remove('hidden');
+        preview.setAttribute('aria-hidden', 'false');
+        
+        // Small delay to ensure content is rendered before print
+        setTimeout(() => {
+          window.print();
+          
+          // Reset button state after print dialog
+          setTimeout(() => {
+            btn.textContent = originalText;
+            btn.disabled = false;
+          }, 500);
+        }, 100);
+      });
+
+    })();
+  </script>
+</body>
+</html>
